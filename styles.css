@@ -1039,3 +1039,27 @@ footer { padding: 9px 0 2px; font-size: 9px; }
 #linkHint{text-align:center;color:#bdc7da;font-size:11px}
 #mix :disabled{opacity:.48;cursor:default}
 @media(max-width:480px){#audioTabs button{padding:4px 7px}.mixhead{letter-spacing:0;flex-wrap:wrap;gap:4px}}
+/* Categorie e animazioni */
+.family-head{margin:0;gap:8px}
+.family-picker{display:flex;width:auto;gap:5px;min-width:0}
+.family-chip{height:36px;border-radius:10px;gap:4px;padding:0 6px;flex:none}
+.family-chip .family-icon{font-size:16px}
+.family-head .mini-toggle{min-width:0;padding:8px;font-size:10px}
+.scene-drawer .scene-picker{display:flex;flex-wrap:wrap;gap:6px;padding:0}
+.scene-drawer .scene-chip{flex:0 0 auto;min-width:0;width:max-content;min-height:42px;padding:6px 10px;white-space:nowrap;gap:2px}
+@media(max-width:750px){
+ .family-chip strong{display:none}
+ .family-picker{flex:1;justify-content:center;gap:clamp(2px,1vw,8px)}
+ .family-chip{flex:0 1 36px;padding:0}
+ .family-head{gap:4px}
+ .family-head h2{font-size:12px}
+ .family-head .mini-toggle{font-size:9px;padding:8px 5px}
+ .scene-drawer .scene-chip{padding:6px 8px}
+}
+@media(max-width:380px){
+ .family-panel{padding:6px 4px}
+ .family-head h2{font-size:11px}
+ .family-picker{gap:2px}
+}
+.scene-drawer .scene-chip{display:flex;align-items:center;justify-content:center;min-height:34px;padding:5px 9px;border-radius:10px}
+@media(pointer:coarse){.scene-drawer .scene-chip{min-height:38px}}

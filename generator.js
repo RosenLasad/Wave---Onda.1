@@ -112,7 +112,7 @@ function createChannel(startAudio,bpm,panel,suffix,notify){
   }
   function start(){
     if(voice)stop();
-    const [ctx,bus,tune]=startAudio();
+    const [ctx,bus,tune,meters]=startAudio();
     let src;
     if(noise()){
       src=ctx.createBufferSource();
@@ -140,6 +140,7 @@ function createChannel(startAudio,bpm,panel,suffix,notify){
     const panner=ctx.createStereoPanner();
     panner.pan.value=stereo.value/100;
     src.connect(mod).connect(level).connect(envelope).connect(panner).connect(bus);
+    envelope.connect(meters[suffix?1:0]);
     voice={panner,ctx,src,level,mod,depth,lfo,phase:0,time:ctx.currentTime,rate:0};
     update(); lfo.start(); src.start(); showState();
   }

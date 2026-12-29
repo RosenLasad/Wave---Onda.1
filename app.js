@@ -20,7 +20,7 @@
     speed: $('speed'), speedValue: $('speedValue'), scale: $('scale'), scaleValue: $('scaleValue'), rotation: $('rotation'), rotationValue: $('rotationValue'),
     powerLow: $('powerLowBtn'), powerMedium: $('powerMediumBtn'), powerHigh: $('powerHighBtn'), powerButtons: $('powerButtons'),
     familyPicker: $('familyPicker'), scenePicker: $('scenePicker'), sceneDrawer: $('sceneDrawer'), sceneDrawerClose: $('sceneDrawerClose'), sceneFamilyLabel: $('sceneFamilyLabel'),
-    autoScene: $('autoSceneBtn'), sceneDescription: $('sceneDescription'), sceneHud: $('sceneHud'), engineHud: $('engineHud'), sceneStatus: $('sceneStatus'),
+    autoScene: $('autoSceneBtn'), sceneHud: $('sceneHud'), engineHud: $('engineHud'), sceneStatus: $('sceneStatus'),
     trackLabel: $('trackLabel'), sourceStatus: $('sourceStatus'), eventCount: $('eventCount'),
     timeNow: $('timeNow'), timeTotal: $('timeTotal'), noteHud: $('noteHud'), bpmHud: $('bpmHud'),
     libraryPanel: $('midiLibrary'), libraryClose: $('libraryCloseBtn'), libraryList: $('libraryList'), libraryHint: $('libraryHint')
@@ -43,8 +43,8 @@
   let currentLibraryFile = null;
   let libraryLoaded = false;
   let currentScene = 'pure-pulse';
-  let currentFamily = 'pure';
-  let menuFamily = 'pure';
+  let currentFamily = 'pulse';
+  let menuFamily = 'pulse';
   let sceneDrawerOpen = false;
   let autoScene = false;
   let autoSceneTimer = 0;
@@ -92,84 +92,80 @@
   const CONTROL_LIST = ['volume', 'bass', 'treble', 'reverb', 'echo', 'tempo', 'intensity', 'transpose', 'complexity', 'trace', 'glow', 'distortion', 'movement', 'speed', 'scale', 'rotation'];
   let controlPower = 'medium';
 
-  const FAMILIES = {
-    pure: {
-      label: 'Pure', icon: '◇', hue: 205, bg: [7, 9, 15], accent: '#8ad8ff',
-      scenes: [
-        { id: 'pure-pulse', label: 'Pulse', engine: 'Polygon Pulse', variant: 'pulse', description: 'Poligoni armonici che respirano sulle note, con simmetrie elastiche e attacchi molto reattivi.' },
-        { id: 'pure-prism', label: 'Prism', engine: 'Sharp Prism', variant: 'prism', description: 'Geometria più tagliente: punte, rifrazioni e profili angolari diventano estremi con Distorsione e Intensità.' },
-        { id: 'pure-kaleido', label: 'Kaleido', engine: 'Kaleido Fold', variant: 'kaleido', description: 'Strati controrotanti e simmetrie multiple creano un caleidoscopio musicale sempre più fitto.' },
-        { id: 'pure-corridor', label: 'Corridor', engine: 'Perspective Corridor', variant: 'corridor', description: 'Cornici geometriche avanzano e arretrano verso un punto di fuga, sovrapponendosi in profondit\u00e0 come una coreografia astratta.' }
-      ]
-    },
-    ocean: {
-      label: 'Ocean', icon: '≈', hue: 196, bg: [5, 13, 20], accent: '#39a9ff',
-      scenes: [
-        { id: 'ocean-tide', label: 'Tide', engine: 'Layered Tide', variant: 'tide', description: 'Onde ampie e stratificate, morbide ai valori bassi e molto profonde quando aumentano Movimento e Intensità.' },
-        { id: 'ocean-current', label: 'Current', engine: 'Cross Current', variant: 'current', description: 'Correnti sovrapposte scorrono a velocità diverse e si incrociano seguendo tonalità, ritmo e complessità.' },
-        { id: 'ocean-storm', label: 'Storm', engine: 'Storm Surface', variant: 'storm', description: 'La superficie diventa nervosa e tempestosa: armoniche rapide, picchi e scie luminose reagiscono agli attacchi.' },
-        { id: 'ocean-abyss', label: 'Abyss', engine: 'Deep Perspective Sea', variant: 'abyss', description: 'Un oceano profondo a strati: onde lontane, foschia, particelle e piani prospettici danno la sensazione di guardare dentro un abisso musicale.' }
-      ]
-    },
-    hills: {
-      label: 'Hills', icon: '⌁', hue: 142, bg: [7, 15, 13], accent: '#62d98b',
-      scenes: [
-        { id: 'hills-meadow', label: 'Meadow', engine: 'Soft Ridge', variant: 'meadow', description: 'Profili morbidi e profondità lenta, come un paesaggio che respira assieme alla melodia.' },
-        { id: 'hills-ridge', label: 'Ridge', engine: 'Angular Ridge', variant: 'ridge', description: 'Rilievi più netti e verticali: la Distorsione trasforma le colline in creste e picchi quasi grafici.' },
-        { id: 'hills-echo', label: 'Echo', engine: 'Echo Landscape', variant: 'echo', description: 'Più profili si inseguono come echi prospettici; Scia e Complessità possono riempire lo spazio di rilievi.' },
-        { id: 'hills-valley', label: 'Valley', engine: 'Atmospheric Valley', variant: 'valley', description: 'Colline a strati aprono una valle prospettica con foschia e linee di profondita, come un paesaggio astratto attraversato dalla musica.' }
-      ]
-    },
-    desert: {
-      label: 'Desert', icon: '∿', hue: 35, bg: [19, 12, 8], accent: '#ffad54',
-      scenes: [
-        { id: 'desert-dune', label: 'Dune', engine: 'Slow Dunes', variant: 'dune', description: 'Dune ampie e lente scorrono in profondità con curvature guidate dalla tonalità.' },
-        { id: 'desert-mirage', label: 'Mirage', engine: 'Mirage Lines', variant: 'mirage', description: 'Linee sottili e riflessi ondulati producono un miraggio instabile che aumenta con Distorsione e Glow.' },
-        { id: 'desert-wind', label: 'Wind', engine: 'Wind Carve', variant: 'wind', description: 'Il vento scolpisce dune più rapide e striature luminose, con movimento laterale accentuato dal ritmo.' },
-        { id: 'desert-sun-gate', label: 'Sun Gate', engine: 'Sun Gate', variant: 'sun-gate', description: 'Un sole geometrico domina l\u2019orizzonte mentre dune e linee prospettiche formano un grande portale desertico in movimento.' }
-      ]
-    },
-    bubbles: {
-      label: 'Bubbles', icon: '○', hue: 185, bg: [7, 10, 16], accent: '#50e1d7',
-      scenes: [
-        { id: 'bubbles-drift', label: 'Drift', engine: 'Bubble Drift', variant: 'drift', description: 'Bolle musicali salgono e oscillano: ogni attacco ne determina dimensione, quota, colore e luminosità.' },
-        { id: 'bubbles-orbit', label: 'Orbit', engine: 'Bubble Orbit', variant: 'orbit', description: 'Le bolle orbitano attorno al centro creando anelli vivi e controrotanti, molto sensibili a Scala e Rotazione.' },
-        { id: 'bubbles-burst', label: 'Burst', engine: 'Bubble Burst', variant: 'burst', description: 'Gli attacchi esplodono dal centro in grappoli di bolle; Movimento e Intensità rendono l’espansione molto più energica.' },
-        { id: 'bubbles-depth-drift', label: 'Depth Drift', engine: 'Depth Drift', variant: 'depth-drift', description: 'Bolle su molti piani avanzano verso l\u2019osservatore e si allontanano, con scala, trasparenza e parallax che simulano una vera profondit\u00e0.' }
-      ]
-    },
-    birds: {
-      label: 'Birds', icon: '⌄', hue: 48, bg: [12, 13, 16], accent: '#ffd45a',
-      scenes: [
-        { id: 'birds-flock', label: 'Flock', engine: 'Flock Lines', variant: 'flock', description: 'Uno stormo di piccoli segni a V segue altezza delle note, ritmo e dinamica.' },
-        { id: 'birds-glide', label: 'Glide', engine: 'Wide Glide', variant: 'glide', description: 'Ali più larghe e movimenti lenti creano planate sospese che reagiscono dolcemente agli accordi.' },
-        { id: 'birds-rush', label: 'Rush', engine: 'Rush Flock', variant: 'rush', description: 'Stormi rapidi e numerosi attraversano la scena; Complessità e Movimento possono trasformarli in sciami.' },
-        { id: 'birds-migration', label: 'Migration', engine: 'Perspective Migration', variant: 'migration', description: 'Stormi su pi\u00f9 piani attraversano un cielo profondo: gli uccelli lontani scorrono lentamente, quelli vicini passano davanti alla camera.' }
-      ]
-    },
-    galaxy: {
-      label: 'Galaxy', icon: '✦', hue: 266, bg: [6, 7, 14], accent: '#a879ff',
-      scenes: [
-        { id: 'galaxy-spiral', label: 'Spiral', engine: 'Spiral Galaxy', variant: 'spiral', description: 'Bracci galattici, stelle e note in orbita ruotano attorno a un nucleo luminoso.' },
-        { id: 'galaxy-rings', label: 'Rings', engine: 'Orbital Rings', variant: 'rings', description: 'Anelli ellittici multipli e satelliti musicali costruiscono un sistema orbitale ordinato ma molto deformabile.' },
-        { id: 'galaxy-warp', label: 'Warp', engine: 'Star Warp', variant: 'warp', description: 'Stelle e scie radiali simulano un’accelerazione nello spazio; Movimento, Tempo e Scia diventano protagonisti.' },
-        { id: 'galaxy-tunnel', label: 'Tunnel', engine: 'Star Tunnel', variant: 'tunnel', description: 'Anelli, stelle e particelle corrono dal punto di fuga verso lo spettatore in un tunnel cosmico musicale, molto efficace con Scia e Glow.' }
-      ]
-    },
-    bloom: {
-      label: 'Bloom', icon: '✺', hue: 326, bg: [14, 7, 14], accent: '#ff6fcf',
-      scenes: [
-        { id: 'bloom-petals', label: 'Petals', engine: 'Harmonic Bloom', variant: 'petals', description: 'Petali armonici sbocciano con gli accordi e cambiano densità con la Complessità.' },
-        { id: 'bloom-mandala', label: 'Mandala', engine: 'Rotating Mandala', variant: 'mandala', description: 'Rosette concentriche e controrotanti formano una mandala musicale, ideale con Glow e Scia elevati.' },
-        { id: 'bloom-nova', label: 'Nova', engine: 'Bloom Nova', variant: 'nova', description: 'I petali si allungano in esplosioni radiali: gli attacchi forti producono vere aperture luminose.' },
-        { id: 'bloom-cathedral', label: 'Cathedral', engine: 'Living Rose Window', variant: 'cathedral', description: 'Rosoni e archi geometrici si sovrappongono in profondit\u00e0 come una vetrata viva, espandendosi e contraendosi con la musica.' }
-      ]
-    }
+  // Rendering and palettes are independent of menu position.
+  const palettes = {
+    pure: { hue: 205, bg: [7, 9, 15] },
+    ocean: { hue: 196, bg: [5, 13, 20] },
+    hills: { hue: 142, bg: [7, 15, 13] },
+    desert: { hue: 35, bg: [19, 12, 8] },
+    bubbles: { hue: 185, bg: [7, 10, 16] },
+    birds: { hue: 48, bg: [12, 13, 16] },
+    galaxy: { hue: 266, bg: [6, 7, 14] },
+    bloom: { hue: 326, bg: [14, 7, 14] },
   };
-
+  const interference=createInterference(ctx);
+  const FAMILIES = {
+    geometria: {
+      label: 'Geometria', icon: '◇', accent: '#50e1d7', scenes: [
+        { renderer: 'bubbles', id: 'bubbles-drift', label: 'Drift', engine: 'Bubble Drift', variant: 'drift', description: 'Bolle musicali salgono e oscillano: ogni attacco ne determina dimensione, quota, colore e luminosità.' },
+        { renderer: 'bubbles', id: 'bubbles-burst', label: 'Burst', engine: 'Bubble Burst', variant: 'burst', description: 'Gli attacchi esplodono dal centro in grappoli di bolle; Movimento e Intensità rendono l’espansione molto più energica.' },
+        { renderer: 'bubbles', id: 'bubbles-depth-drift', label: 'Depth Drift', engine: 'Depth Drift', variant: 'depth-drift', description: 'Bolle su molti piani avanzano verso l\u2019osservatore e si allontanano, con scala, trasparenza e parallax che simulano una vera profondit\u00e0.' },
+      ]
+    },
+    waves: {
+      label: 'Waves', icon: '≈', accent: '#39a9ff', scenes: [
+        { renderer: 'ocean', id: 'ocean-tide', label: 'Tide', engine: 'Layered Tide', variant: 'tide', description: 'Onde ampie e stratificate, morbide ai valori bassi e molto profonde quando aumentano Movimento e Intensità.' },
+        { renderer: 'ocean', id: 'ocean-current', label: 'Current', engine: 'Cross Current', variant: 'current', description: 'Correnti sovrapposte scorrono a velocità diverse e si incrociano seguendo tonalità, ritmo e complessità.' },
+        { renderer: 'ocean', id: 'ocean-storm', label: 'Storm', engine: 'Storm Surface', variant: 'storm', description: 'La superficie diventa nervosa e tempestosa: armoniche rapide, picchi e scie luminose reagiscono agli attacchi.' },
+        { renderer: 'desert', id: 'desert-mirage', label: 'Mirage', engine: 'Mirage Lines', variant: 'mirage', description: 'Linee sottili e riflessi ondulati producono un miraggio instabile che aumenta con Distorsione e Glow.' },
+        { renderer: 'desert', id: 'desert-wind', label: 'Wind', engine: 'Wind Carve', variant: 'wind', description: 'Il vento scolpisce dune più rapide e striature luminose, con movimento laterale accentuato dal ritmo.' },
+        { renderer: 'birds', id: 'birds-migration', label: 'Migration', engine: 'Perspective Migration', variant: 'migration', description: 'Stormi su pi\u00f9 piani attraversano un cielo profondo: gli uccelli lontani scorrono lentamente, quelli vicini passano davanti alla camera.' },
+      ]
+    },
+    pulse: {
+      label: 'Pulse', icon: '✺', accent: '#ff6fcf', scenes: [
+        { renderer: 'pure', id: 'pure-pulse', label: 'Pulse', engine: 'Polygon Pulse', variant: 'pulse', description: 'Poligoni armonici che respirano sulle note, con simmetrie elastiche e attacchi molto reattivi.' },
+        { renderer: 'pure', id: 'pure-prism', label: 'Prism', engine: 'Sharp Prism', variant: 'prism', description: 'Geometria più tagliente: punte, rifrazioni e profili angolari diventano estremi con Distorsione e Intensità.' },
+        { renderer: 'pure', id: 'pure-kaleido', label: 'Kaleido', engine: 'Kaleido Fold', variant: 'kaleido', description: 'Strati controrotanti e simmetrie multiple creano un caleidoscopio musicale sempre più fitto.' },
+        { renderer: 'bloom', id: 'bloom-petals', label: 'Petals', engine: 'Harmonic Bloom', variant: 'petals', description: 'Petali armonici sbocciano con gli accordi e cambiano densità con la Complessità.' },
+        { renderer: 'bloom', id: 'bloom-mandala', label: 'Mandala', engine: 'Rotating Mandala', variant: 'mandala', description: 'Rosette concentriche e controrotanti formano una mandala musicale, ideale con Glow e Scia elevati.' },
+        { renderer: 'bloom', id: 'bloom-nova', label: 'Nova', engine: 'Bloom Nova', variant: 'nova', description: 'I petali si allungano in esplosioni radiali: gli attacchi forti producono vere aperture luminose.' },
+      ]
+    },
+    view: {
+      label: 'View', icon: '⌁', accent: '#62d98b', scenes: [
+        { renderer: 'ocean', id: 'ocean-abyss', label: 'Abyss', engine: 'Deep Perspective Sea', variant: 'abyss', description: 'Un oceano profondo a strati: onde lontane, foschia, particelle e piani prospettici danno la sensazione di guardare dentro un abisso musicale.' },
+        { renderer: 'hills', id: 'hills-meadow', label: 'Meadow', engine: 'Soft Ridge', variant: 'meadow', description: 'Profili morbidi e profondità lenta, come un paesaggio che respira assieme alla melodia.' },
+        { renderer: 'hills', id: 'hills-ridge', label: 'Ridge', engine: 'Angular Ridge', variant: 'ridge', description: 'Rilievi più netti e verticali: la Distorsione trasforma le colline in creste e picchi quasi grafici.' },
+        { renderer: 'hills', id: 'hills-echo', label: 'Echo', engine: 'Echo Landscape', variant: 'echo', description: 'Più profili si inseguono come echi prospettici; Scia e Complessità possono riempire lo spazio di rilievi.' },
+        { renderer: 'desert', id: 'desert-dune', label: 'Dune', engine: 'Slow Dunes', variant: 'dune', description: 'Dune ampie e lente scorrono in profondità con curvature guidate dalla tonalità.' },
+        { renderer: 'desert', id: 'desert-sun-gate', label: 'Sun Gate', engine: 'Sun Gate', variant: 'sun-gate', description: 'Un sole geometrico domina l\u2019orizzonte mentre dune e linee prospettiche formano un grande portale desertico in movimento.' },
+        { renderer: 'birds', id: 'birds-flock', label: 'Flock', engine: 'Flock Lines', variant: 'flock', description: 'Uno stormo di piccoli segni a V segue altezza delle note, ritmo e dinamica.' },
+        { renderer: 'birds', id: 'birds-glide', label: 'Glide', engine: 'Wide Glide', variant: 'glide', description: 'Ali più larghe e movimenti lenti creano planate sospese che reagiscono dolcemente agli accordi.' },
+        { renderer: 'birds', id: 'birds-rush', label: 'Rush', engine: 'Rush Flock', variant: 'rush', description: 'Stormi rapidi e numerosi attraversano la scena; Complessità e Movimento possono trasformarli in sciami.' },
+        { renderer: 'bloom', id: 'bloom-cathedral', label: 'Cathedral', engine: 'Living Rose Window', variant: 'cathedral', description: 'Rosoni e archi geometrici si sovrappongono in profondit\u00e0 come una vetrata viva, espandendosi e contraendosi con la musica.' },
+      ]
+    },
+    tunnel: {
+      label: 'Tunnel', icon: '◎', accent: '#a879ff', scenes: [
+        { renderer: 'pure', id: 'pure-corridor', label: 'Corridor', engine: 'Perspective Corridor', variant: 'corridor', description: 'Cornici geometriche avanzano e arretrano verso un punto di fuga, sovrapponendosi in profondit\u00e0 come una coreografia astratta.' },
+        { renderer: 'hills', id: 'hills-valley', label: 'Valley', engine: 'Atmospheric Valley', variant: 'valley', description: 'Colline a strati aprono una valle prospettica con foschia e linee di profondita, come un paesaggio astratto attraversato dalla musica.' },
+        { renderer: 'galaxy', id: 'galaxy-warp', label: 'Warp', engine: 'Star Warp', variant: 'warp', description: 'Stelle e scie radiali simulano un’accelerazione nello spazio; Movimento, Tempo e Scia diventano protagonisti.' },
+        { renderer: 'galaxy', id: 'galaxy-tunnel', label: 'Tunnel', engine: 'Star Tunnel', variant: 'tunnel', description: 'Anelli, stelle e particelle corrono dal punto di fuga verso lo spettatore in un tunnel cosmico musicale, molto efficace con Scia e Glow.' },
+      ]
+    },
+    orbit: {
+      label: 'Orbit', icon: '◌', accent: '#ffad54', scenes: [
+        { renderer: 'bubbles', id: 'bubbles-orbit', label: 'Orbit', engine: 'Bubble Orbit', variant: 'orbit', description: 'Le bolle orbitano attorno al centro creando anelli vivi e controrotanti, molto sensibili a Scala e Rotazione.' },
+        { renderer: 'galaxy', id: 'galaxy-spiral', label: 'Spiral', engine: 'Spiral Galaxy', variant: 'spiral', description: 'Bracci galattici, stelle e note in orbita ruotano attorno a un nucleo luminoso.' },
+        { renderer: 'galaxy', id: 'galaxy-rings', label: 'Rings', engine: 'Orbital Rings', variant: 'rings', description: 'Anelli ellittici multipli e satelliti musicali costruiscono un sistema orbitale ordinato ma molto deformabile.' },
+      ]
+    },
+  };
+  FAMILIES.interference=interference.family;
   const SCENES = {};
   for (const [familyKey, family] of Object.entries(FAMILIES)) {
-    for (const scene of family.scenes) SCENES[scene.id] = { ...scene, family: familyKey };
+    for (const scene of family.scenes) SCENES[scene.id] = { ...scene, renderer: scene.renderer || familyKey, family: familyKey };
   }
   const FAMILY_ORDER = Object.keys(FAMILIES);
   const SCENE_ORDER = FAMILY_ORDER.flatMap(key => FAMILIES[key].scenes.map(scene => scene.id));
@@ -218,6 +214,7 @@
     masterGain.connect(fx.input);
     bass.connect(treble).connect(compressor);
     compressor.connect(volume).connect(audioCtx.destination);
+    interference.attach(audioCtx,volume,masterGain);
 
     // Independent wet returns, both covered by the compressor and volume.
     const room = audioCtx.createConvolver();
@@ -335,7 +332,7 @@
     const complexity = Number(ui.complexity.value);
     const movement = Number(ui.movement.value) / 100;
 
-    if (scene.family === 'bubbles') {
+    if (scene.renderer === 'bubbles') {
       const extra = scene.variant === 'burst' ? 2 : scene.variant === 'orbit' ? 1 : 0;
       const copies = 1 + extra + Math.floor(complexity / 3);
       for (let i = 0; i < copies; i++) {
@@ -354,7 +351,7 @@
           pitch, velocity: v, wobble: seed * Math.PI * 2
         });
       }
-    } else if (scene.family === 'birds') {
+    } else if (scene.renderer === 'birds') {
       const boost = scene.variant === 'rush' ? 2 : 0;
       const copies = 1 + boost + Math.floor(complexity / 2.6);
       for (let i = 0; i < copies; i++) {
@@ -366,7 +363,7 @@
           size: .012 + v * .019, pitch, velocity: v, flap: seed * Math.PI * 2
         });
       }
-    } else if (scene.family === 'galaxy') {
+    } else if (scene.renderer === 'galaxy') {
       const copies = 1 + Math.floor(complexity / 4);
       for (let i = 0; i < copies; i++) {
         visualObjects.push({ kind: 'spark', mode: scene.variant, angle: seed * Math.PI * 2 + i * .7, radius: .10 + pitch * .36, age: 0, life: 2.2 + v * 2, pitch, velocity: v });
@@ -595,7 +592,7 @@
     return {
       tone, dt, W, H, cx: W / 2, cy: H / 2, notes, count, complexity, intensity, tempoScale, speedScale,
       transpose, avgPitch, avgVelocity, pitchNorm, pulse, distortion, movement, scale, rotation, tonalWarp, energy, traceLevel, glowLevel,
-      scene: SCENES[currentScene], family: FAMILIES[currentFamily],
+      scene: SCENES[currentScene], family: palettes[SCENES[currentScene].renderer] || FAMILIES[currentFamily],
       baseRadius: Math.min(W, H) * (.145 + pitchNorm * .105 + clamp(pulse / 2) * .09 * Math.min(2.2, energy))
     };
   }
@@ -1249,14 +1246,14 @@
 
   function ensureIdleObjects(m) {
     const variant = m.scene.variant;
-    if (m.scene.family === 'bubbles' && !visualObjects.some(o => o.kind === 'bubble') && !isPlaying) {
+    if (m.scene.renderer === 'bubbles' && !visualObjects.some(o => o.kind === 'bubble') && !isPlaying) {
       for (let i = 0; i < 8; i++) {
         const seed = (i * .173 + .11) % 1;
         const angle = i / 8 * Math.PI * 2;
         visualObjects.push({ kind: 'bubble', mode: variant, x: variant === 'burst' ? .5 : .18 + seed * .64, y: variant === 'burst' ? .5 : .88 - i * .09, r: .014 + (i % 3) * .007, drift: 0, speed: .012, vx: Math.cos(angle)*.035, vy: Math.sin(angle)*.035, angle, orbitR: .12 + i * .018, age: i * .25, life: 40, pitch: seed, velocity: .25, wobble: seed * 6.28 });
       }
     }
-    if (m.scene.family === 'birds' && !visualObjects.some(o => o.kind === 'bird') && !isPlaying) {
+    if (m.scene.renderer === 'birds' && !visualObjects.some(o => o.kind === 'bird') && !isPlaying) {
       for (let i = 0; i < 9; i++) {
         visualObjects.push({ kind: 'bird', mode: variant, x: .10 + i * .09, y: .38 + Math.sin(i * 1.8) * .10, speed: 0, age: i * .1, life: 40, size: .012 + (i % 3) * .0025, pitch: .40 + i * .045, velocity: .25, flap: i * .8 });
       }
@@ -1519,7 +1516,7 @@
 
     ctx.save();
     applyGlobalVisualTransform(m);
-    if (m.tone) {
+    if (m.tone && m.scene.renderer !== "interference") {
       const zoom = 1 + .14 * m.tone.velocity/127;
       ctx.translate(m.cx,m.cy);
       ctx.scale(zoom,zoom);
@@ -1530,7 +1527,8 @@
           ctx.fillRect(Math.random()*m.W,Math.random()*m.H,1.5,1.5);
       }
     }
-    switch (m.scene.family) {
+    switch (m.scene.renderer) {
+      case "interference": interference.draw({...m,playing:isPlaying},phase,colorFor); break;
       case 'ocean': renderOcean(m); break;
       case 'hills': renderHills(m); break;
       case 'desert': renderDesert(m); break;
@@ -1598,7 +1596,7 @@
     ui.familyPicker.innerHTML = FAMILY_ORDER.map(key => {
       const family = FAMILIES[key];
       const active = (sceneDrawerOpen ? menuFamily : currentFamily) === key;
-      return `<button class="family-chip${active ? ' active' : ''}" type="button" data-family="${key}" aria-pressed="${active}" style="--family-color:${family.accent};--family-hue:${family.hue}"><span class="family-icon">${family.icon}</span><strong>${family.label}</strong></button>`;
+      return `<button class="family-chip${active ? ' active' : ''}" type="button" aria-label="${family.label}" title="${family.label}" data-family="${key}" aria-pressed="${active}" style="--family-color:${family.accent};--family-hue:${family.hue}"><span class="family-icon">${family.icon}</span><strong>${family.label}</strong></button>`;
     }).join('');
   }
 
@@ -1609,7 +1607,7 @@
     ui.scenePicker.style.setProperty('--family-color', family.accent);
     ui.scenePicker.innerHTML = family.scenes.map(scene => {
       const active = scene.id === currentScene;
-      return `<button class="scene-chip${active ? ' active' : ''}" type="button" data-scene="${scene.id}" aria-pressed="${active}"><strong>${scene.label}</strong><small>${scene.engine}</small></button>`;
+      return `<button class="scene-chip${active ? ' active' : ''}" type="button" data-scene="${scene.id}" aria-pressed="${active}"><strong>${scene.label}</strong></button>`;
     }).join('');
   }
 
@@ -1654,7 +1652,6 @@
     ui.sceneHud.textContent = `${family.label.toUpperCase()} · ${scene.label.toUpperCase()}`;
     ui.engineHud.textContent = scene.engine.toUpperCase();
     ui.sceneStatus.textContent = `${family.label} · ${scene.label}`;
-    ui.sceneDescription.textContent = scene.description;
     renderFamilyPicker();
     renderScenePicker();
   }
@@ -2018,7 +2015,7 @@
   const generator = createGenerator(() => {
     initAudio();
     if (audioCtx.state === 'suspended') audioCtx.resume();
-    return [audioCtx, fx.input, fx.tune];
+    return [audioCtx, fx.input, fx.tune, interference.meters];
   }, () => song.baseBpm * ui.tempo.value / 100, () => isPlaying);
   let lastBpm, lastPlaying;
   installResetButtons();

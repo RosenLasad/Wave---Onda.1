@@ -72,23 +72,19 @@
 
     <section class="family-panel panel" aria-labelledby="familyTitle">
       <div class="family-head">
-        <div>
-          <span class="eyebrow">Visuale</span>
-          <h2 id="familyTitle">Famiglie</h2>
-        </div>
+        <h2 id="familyTitle">Categorie</h2>
+        <div id="familyPicker" class="family-picker" role="group" aria-label="Categorie"></div>
         <button id="autoSceneBtn" class="mini-toggle" type="button" aria-pressed="false">AUTO</button>
       </div>
-      <div id="familyPicker" class="family-picker" role="list" aria-label="Famiglie visuali"></div>
       <div id="sceneDrawer" class="scene-drawer" aria-hidden="true">
         <div class="scene-drawer-head">
           <div>
-            <span id="sceneFamilyLabel" class="scene-family-label">Pure</span>
-            <strong>Scegli una scena</strong>
+            <span id="sceneFamilyLabel" class="scene-family-label">Pulse</span>
+            <strong>Scegli un’animazione</strong>
           </div>
-          <button id="sceneDrawerClose" class="drawer-close" type="button" aria-label="Chiudi scene">×</button>
+          <button id="sceneDrawerClose" class="drawer-close" type="button" aria-label="Chiudi animazioni">×</button>
         </div>
-        <div id="scenePicker" class="scene-picker" role="list" aria-label="Scene della famiglia selezionata"></div>
-        <p id="sceneDescription" class="scene-description">Geometria pura guidata dalle note.</p>
+        <div id="scenePicker" class="scene-picker" role="list" aria-label="Animazioni della categoria selezionata"></div>
       </div>
     </section>
 
@@ -99,7 +95,7 @@
           <span id="bpmHud">100 BPM</span>
         </div>
         <div class="scene-hud">
-          <span id="sceneHud">PURE · PULSE</span>
+          <span id="sceneHud">PULSE · PULSE</span>
           <span id="engineHud">POLYGON PULSE</span>
         </div>
       </section>
@@ -155,17 +151,18 @@
     <section class="status panel compact">
       <div><span>Brano</span><strong id="sourceStatus">Demo interna</strong></div>
       <div><span>Eventi</span><strong id="eventCount">0</strong></div>
-      <div><span>Scena</span><strong id="sceneStatus">Pure · Pulse</strong></div>
+      <div><span>Scena</span><strong id="sceneStatus">Pulse · Pulse</strong></div>
     </section>
 
     <footer>
-      <p>Wave v1.9.1 · Famiglie → Scene → Controlli → Musica</p>
+      <p>Wave v2.1.2 · Categorie → Animazioni → Controlli → Musica</p>
     </footer>
   </main>
 
   <script src="midi/library.js"></script>
   <script src="fx.js"></script>
   <script src="generator.js"></script>
+  <script src="interference.js"></script>
   <script src="app.js"></script>
 <script src="mixer.js"></script></body>
 </html>

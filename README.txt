@@ -1,8 +1,8 @@
-Wave v1.9.1
-WAVE v1.9.1 - FAMIGLIE -> SCENE -> CONTROLLI -> MUSICA
+Wave v2.1.0
+WAVE v2.1.0 - FAMIGLIE -> SCENE -> CONTROLLI -> MUSICA
 
 AVVIO OFFLINE CONSIGLIATO (WINDOWS)
-1. Estrai l'intera cartella Wave-v1.9.1.
+1. Estrai l'intera cartella Wave-v2.1.0.
 2. Copia i tuoi file .mid o .midi nella cartella "midi".
 3. Fai doppio clic su "APRI WAVE.bat".
 
@@ -68,3 +68,26 @@ Bender parallelo: stesso verso, rispettando LINK. Opposto: verso inverso su B.
 Quando entrambi regolano l'intonazione, Opposto sospende LINK durante il gesto.
 Al rilascio si ripristinano valori e collegamento. Fuori da GEN il Bender
 continua ad agire come prima sui parametri audio e visivi.
+
+WAVE 2.0.0 • INTERFERENZE (≋)
+Accendi A e B per confrontare i due segnali prima di panorama ed effetti.
+Oscilloscopio: A in alto, semisomma al centro, B in basso.
+Lissajous: A sull'asse X, B su Y. Prova GEN > LINK > Rapporto 1,5.
+Battimenti: la corona segue il livello efficace della somma. Prova 440 e 442 Hz.
+Interferenza: simulazione visiva con ritardi radiali applicati ai campioni.
+Spettro: FFT a 8192 punti sull'uscita stereo dopo gli effetti. L'asse è in Hz,
+logaritmico. Frequenze molto vicine possono confluire nella stessa barra.
+Con un generatore spento il MIDI può occupare il suo posto nelle prime quattro
+scene. Con il solo MIDI si confrontano il segnale e una copia ritardata di 37
+campioni. Con entrambe le sorgenti attive il MIDI resta nel mix e nello spettro.
+
+WAVE 2.1.0 • FAMIGLIE
+Numeri della galleria 2.0.0, nell'ordine del nuovo menu e della sequenza AUTO.
+Geometria   17 19 20
+Waves       05 06 07 14 15 24
+Pulse       01 02 03 29 30 31
+View        08 09 10 11 13 16 21 22 23 32
+Tunnel      04 12 27 28
+Orbit       18 25 26
+Interferenze 33 34 35 36 37
+La scena iniziale rimane Pulse (01).
