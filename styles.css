@@ -937,3 +937,105 @@ footer { padding: 9px 0 2px; font-size: 9px; }
   .control-deck .vertical-control output { font-size: 7px; }
   .control-deck .vertical-control label { font-size: 7px; }
 }
+/* Wave mixer */
+.mixhead,#mix,#audioBank,#visualBank,.middle,.strip,#mix .power-buttons {display:flex;align-items:center;justify-content:space-between}
+.mixhead{font-size:13px;letter-spacing:2px;margin-bottom:9px}
+.mixhead small,.strip,.middle label{color:#a5afbe}
+#mix{--h:244px;--rail:clamp(35px,8vw,64px);gap:4px;max-width:780px;margin:auto}
+#audioBank,#visualBank{flex:1;min-width:0;gap:3px;--lit:#57dafa}
+#visualBank{flex-direction:row-reverse;--lit:#c29aff}
+.choices,.steps{display:grid;gap:4px;max-height:calc(var(--h) + 32px);overflow:auto;scrollbar-width:thin}
+.choices{flex:1;scrollbar-width:none}
+.steps{width:clamp(36px,9vw,60px)}
+#mix button{cursor:pointer;border:1px solid #ffffff20;background:linear-gradient(#292e38,#171a21);color:#d7deea;border-radius:7px;min-height:35px;padding:2px;font:bold clamp(10px,2.4vw,13px) system-ui}
+#mix button:active{transform:translateY(1px)}
+#mix strong{display:block;color:var(--lit);font: bold 12px monospace}
+#mix button[aria-pressed=true]{color:var(--lit);border-color:var(--lit);box-shadow:inset 0 0 15px color-mix(in srgb,var(--lit) 19%,transparent)}
+#mix .power-high{--lit:#ff746b}#mix .power-medium{--lit:#ffc262}#mix .power-low{--lit:#70eca0}
+.middle,.strip{flex-direction:column;text-align:center;gap:5px;font:10px monospace}
+.middle{width:clamp(64px,17vw,128px);gap:24px}
+#mix .power-buttons{flex-direction:column-reverse;width:100%;gap:7px;padding:0}
+#mix .power-btn,.middle label{width:100%;height:auto}
+.lane{width:var(--rail);height:var(--h);display:grid;place-content:center;background:repeating-linear-gradient(#738090 0 1px,transparent 1px 12px) center/66% 100% no-repeat,#0e1117;border:1px solid #323640;border-radius:7px}
+#mix input{touch-action:none;cursor:grab;margin:0;padding:0}
+.lane input{transform:rotate(-90deg);width:var(--h)!important;height:var(--rail)}
+#mix input::-webkit-slider-runnable-track{height:6px;background:linear-gradient(90deg,var(--lit) var(--level),#343844 var(--level));box-shadow:0 0 0 2px #06080d}
+#mix input::-webkit-slider-thumb{height:calc(var(--rail) - 6px);width:24px;border-radius:4px;margin-top:calc(6px - var(--rail)/2);background:linear-gradient(90deg,#616670,#d0d5da 30%,#303541 43%,var(--lit) 49% 53%,#222833 56%,#aeb4bd 70%,#505664);box-shadow:0 0 6px #000}
+#mix #bend{width:100%;height:38px;--lit:#f4f6ff;--level:50%;background:linear-gradient(90deg,transparent 49%,#fff 49% 51%,transparent 51%)}
+#mix #bend::-webkit-slider-thumb{height:28px;width:16px;margin-top:-11px}
+@media(max-width:410px){#mix{gap:2px;--rail:32px}.middle{width:54px}#mix button{font-size:9px;padding:0}#audioBank,#visualBank{gap:1px}}
+#mix .choices{gap:3px}
+#mix .choices button{min-height:31px;line-height:1;padding:1px}
+#mix .choices strong{line-height:13px}
+@media(max-width:350px){#mix .choices button{font-size:8px}#mix{--rail:28px}.steps{width:32px}.middle{width:48px}}
+
+/* Spaziatura simmetrica fra parametri, incrementi, piste e centro */
+#mix{--space:clamp(5px,calc(5vw - 13px),24px);gap:var(--space)}
+#mix #audioBank,#mix #visualBank{gap:var(--space);justify-content:flex-end}
+#mix .choices{flex:0 1 clamp(62px,19vw,108px);min-width:0}
+#audioBank .choices{margin-right:auto}
+#visualBank .choices{margin-left:auto}
+#mix .steps{flex:none}
+@media(max-width:480px){
+  #mix{--rail:clamp(26px,7.8vw,36px)}
+  #mix .middle{width:clamp(48px,14vw,64px)}
+  #mix .steps{width:clamp(30px,8.8vw,40px)}
+}
+@media(max-width:350px){#mix{--space:3px}}
+.synth{padding:12px;margin-bottom:10px;font-size:12px;color:#c3cedb}
+.synthHead,.synthRow{display:flex;align-items:center;justify-content:space-between;gap:7px;margin-bottom:10px}
+.synthRow label{flex:1;min-width:0}
+.synthRow label:first-child{flex:2}
+.synth select{display:block;width:100%;margin-top:5px;padding:7px 3px;border:1px solid #394557;border-radius:6px;background:#151c26;color:white}
+.synth output,.synthHead b,#synthBtn[aria-expanded=true]{color:#57dafa}
+.synth input[type=range]{display:block;height:28px;width:100%;margin:1px 0 6px;touch-action:none}
+.synth input:disabled,.synth select:disabled{opacity:.35}
+#toneOn[aria-pressed=true],#synthBtn.live{color:#70eca0;border-color:#70eca0}
+#mix .choices button[hidden]{display:none}
+#mix #audioBank .choices.withTone{gap:2px}
+#mix #audioBank .withTone button{min-height:28px;font-size:clamp(9px,2.2vw,12px);padding:0}
+#mix .withTone strong{font-size:11px}
+@media(max-width:620px){
+ .topbar{flex-wrap:wrap;gap:5px}
+ .topbar .midi-actions{max-width:100%;gap:4px}
+ .topbar .midi-actions button.ghost-btn{font-size:10px;padding:7px 6px}
+ .synthHead{font-size:10px}
+}
+#mix [data-key=freq] strong{font-size:clamp(8px,2.4vw,11px);white-space:nowrap;letter-spacing:-.3px}
+#audioTabs{display:flex;gap:4px}
+#audioTabs button{background:#1b2029;color:#b9c3cf;border:1px solid #38404c;border-radius:7px;min-height:32px;padding:4px 12px;font-size:12px;cursor:pointer}
+#audioTabs [aria-pressed=true]{color:#57dafa;border-color:currentColor;background:#102732}
+#mix #audioBank .withTone button{font-size:clamp(8px,2.4vw,12px)}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.duoStatus,.exact{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.duo article{--tone:#57dafa;border:1px solid #343944;background:#10131a;border-radius:12px;padding:12px;min-width:0}
+.duo #channelB{--tone:#ffb164}
+.duo .channelName,.duo output,.duo button[aria-pressed=true]{color:var(--tone)}
+.duo .channelName{font:700 19px system-ui}
+.duo button[aria-pressed=true]{border-color:var(--tone)}
+.duo .exact input{background:#1b222e;border:1px solid #384558;color:var(--tone);font:bold 14px monospace;border-radius:6px;padding:6px;width:80%}
+.duo input[type=range]::-webkit-slider-thumb{background:var(--tone)}
+.duo label{font-size:12px}
+@media(max-width:600px){
+ #synth{padding:7px}.duo{gap:5px}.duo article{padding:6px}
+ .duo .synthRow{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+ .duo .synthRow label:first-child{grid-column:span 2}
+ .duo .ghost-btn{padding:7px;font-size:12px}
+ .duo label,.duo select{font-size:11px}
+}
+#mix [hidden],#genTools[hidden],#genTools [hidden]{display:none!important}
+#genA,#genB{display:flex;align-items:center;gap:var(--space);flex:1;min-width:0;--lit:#57dafa}
+#genB{flex-direction:row-reverse;--lit:#ffb164}
+#genA .choices{margin-right:auto}
+#genB .choices{margin-left:auto}
+#mix :is(#genA,#genB) .choices button{min-height:44px;font-size:clamp(8px,2.4vw,12px)}
+#mix :is(#genA,#genB) strong{font-size:clamp(8px,2.6vw,12px)}
+#genTools{font-size:12px;padding:4px 0 10px}
+.genLine{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-bottom:6px;flex-wrap:wrap}
+.genLine :is(button,input,select){border-radius:7px;background:#1a202b;border:1px solid #404954;color:white;padding:6px;font-size:12px;min-height:32px}
+.genLine input{width:72px;margin-right:4px}
+#switchA{color:#57dafa}#switchB{color:#ffb164}
+.genLine [aria-pressed=true]{border-color:currentColor;background:#273545}
+#linkHint{text-align:center;color:#bdc7da;font-size:11px}
+#mix :disabled{opacity:.48;cursor:default}
+@media(max-width:480px){#audioTabs button{padding:4px 7px}.mixhead{letter-spacing:0;flex-wrap:wrap;gap:4px}}

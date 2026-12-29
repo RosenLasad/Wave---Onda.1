@@ -16,11 +16,41 @@
         <p id="trackLabel">Demo geometrica</p>
       </div>
       <div class="midi-actions">
+        <button id="synthBtn" class="ghost-btn" aria-controls="synth" aria-expanded="false">Generatori</button>
         <button id="libraryBtn" class="ghost-btn" type="button" aria-haspopup="dialog" aria-controls="midiLibrary">Elenco MIDI</button>
         <button id="loadBtn" class="ghost-btn" type="button">Carica MIDI</button>
       </div>
       <input id="midiInput" type="file" accept=".mid,.midi,audio/midi,audio/x-midi" hidden />
     </header>
+    <section class="panel synth" id="synth" hidden aria-label="Generatori audio">
+      <div class="duoStatus"><span id="sourceMode"></span><span id="delta"></span></div>
+      <div class="duo"><article id="channelA">
+      <div class="synthHead"><b class="channelName">A</b><button class="ghost-btn" id="toneOn" aria-pressed="false">Accendi</button></div>
+      <div class="synthRow">
+        <label>Onda<select id="waveType">
+          <option value="sine">Sinusoidale</option><option value="triangle">Triangolare</option>
+          <option value="square">Quadrata</option><option value="sawtooth">Dente di sega</option>
+          <option value="white">Rumore bianco</option><option value="pink">Rumore rosa</option>
+        </select></label>
+        <label>Nota<select id="toneNote"></select></label>
+        <label>Ottava<select id="toneOct"></select></label>
+      </div>
+      <label class="exact">Hz <input type="number" min="20" max="20000" step="0.01" id="exactHz" inputmode="decimal"></label>
+      <label id="pitchLine"><output id="freqValue" hidden></output>
+        <input id="freq" aria-label="Frequenza" type="range" min="-5351.317942" max="6607.62317" step="any" value="0">
+      </label>
+      <label>Volume · <output id="toneVolOut"></output>
+        <input id="toneVol" type="range" min="0" max="100" value="15">
+      </label>
+      <label>Panorama · <output id="stereoOut"></output>
+        <input id="stereo" type="range" min="-100" max="100" value="0">
+      </label>
+      <label>Pulsazione · <output id="rateOut"></output>
+        <input id="rate" type="range" min="0" max="8" step="0.1" value="0">
+      </label>
+      <label><input id="syncTone" type="checkbox"> Sync BPM</label>
+      </article></div>
+    </section>
 
     <section id="midiLibrary" class="midi-library" aria-hidden="true">
       <div class="library-backdrop" data-close-library></div>
@@ -62,20 +92,6 @@
       </div>
     </section>
 
-    <section class="visual-console" aria-label="Visualizzatore musicale e leve visuali">
-      <div class="side-control-rail side-control-left" aria-label="Leve movimento e velocità">
-        <div class="vertical-control accent-control side-control">
-          <output id="movementValue">100%</output>
-          <div class="vertical-track"><input id="movement" class="vertical-range" type="range" min="0" max="200" value="100" /></div>
-          <label for="movement"><span class="label-long">Movimento</span><span class="label-short">Mov</span></label>
-        </div>
-        <div class="vertical-control accent-control side-control speed-control">
-          <output id="speedValue">100%</output>
-          <div class="vertical-track"><input id="speed" class="vertical-range" type="range" min="25" max="800" value="100" /></div>
-          <label for="speed"><span class="label-long">Velocità</span><span class="label-short">Vel</span></label>
-        </div>
-      </div>
-
       <section class="visual-stage" aria-label="Visualizzatore musicale">
         <canvas id="waveCanvas"></canvas>
         <div class="hud hud-top">
@@ -87,21 +103,6 @@
           <span id="engineHud">POLYGON PULSE</span>
         </div>
       </section>
-
-      <div class="side-control-rail side-control-right" aria-label="Leve scala e rotazione">
-        <div class="vertical-control accent-control side-control">
-          <output id="scaleValue">100%</output>
-          <div class="vertical-track"><input id="scale" class="vertical-range" type="range" min="50" max="200" value="100" /></div>
-          <label for="scale"><span class="label-long">Scala</span><span class="label-short">Scl</span></label>
-        </div>
-        <div class="vertical-control accent-control side-control">
-          <output id="rotationValue">0%</output>
-          <div class="vertical-track"><input id="rotation" class="vertical-range" type="range" min="-150" max="150" value="0" /></div>
-          <label for="rotation"><span class="label-long">Rotazione</span><span class="label-short">Rot</span></label>
-        </div>
-      </div>
-    </section>
-
     <section class="transport panel">
       <button id="playBtn" class="primary-btn" type="button" aria-label="Riproduci">▶</button>
       <button id="stopBtn" class="round-btn" type="button" aria-label="Ferma">■</button>
@@ -113,20 +114,7 @@
     </section>
 
     <section class="control-deck panel" aria-label="Controlli musicali e visuali">
-      <div class="deck-topline">
-        <div class="deck-title">
-          <span class="eyebrow">Musica + Visuale</span>
-          <h2>Controlli</h2>
-        </div>
-        <div class="control-power" aria-label="Livello risposta controlli">
-          <span class="control-power-label">Risposta</span>
-          <div class="power-buttons" id="powerButtons" role="group" aria-label="Sensibilità controlli">
-            <button id="powerLowBtn" class="power-btn power-low" type="button" data-power="low" aria-pressed="false">Low</button>
-            <button id="powerMediumBtn" class="power-btn power-medium" type="button" data-power="medium" aria-pressed="true">Medium</button>
-            <button id="powerHighBtn" class="power-btn power-high" type="button" data-power="high" aria-pressed="false">High</button>
-          </div>
-        </div>
-        <div class="color-compact">
+<div class="mixhead"><div id="audioTabs" role="group" aria-label="Controlli audio"><button aria-pressed="true">Audio</button><button aria-pressed="false">FX</button><button aria-pressed="false">GEN</button></div>        <div class="color-compact">
           <label for="colorMode">Colore</label>
           <select id="colorMode">
             <option value="musical" selected>Musicale</option>
@@ -136,45 +124,32 @@
           </select>
           <output id="colorModeValue" class="sr-only">Musicale</output>
         </div>
-      </div>
+</div>
+<div hidden>
+<output id="volumeValue"></output><input id="volume" type="range" min="0" max="100" value="80">
+<output id="bassValue"></output><input id="bass" type="range" min="-100" max="100" value="0">
+<output id="trebleValue"></output><input id="treble" type="range" min="-100" max="100" value="0">
+<output id="reverbValue"></output><input id="reverb" type="range" min="0" max="100" value="0">
+<output id="echoValue"></output><input id="echo" type="range" min="0" max="100" value="0">
+<output id="movementValue">100%</output><input id="movement" class="vertical-range" type="range" min="0" max="200" value="100" /><output id="speedValue">100%</output><input id="speed" class="vertical-range" type="range" min="25" max="800" value="100" /><output id="scaleValue">100%</output><input id="scale" class="vertical-range" type="range" min="50" max="200" value="100" /><output id="rotationValue">0%</output><input id="rotation" class="vertical-range" type="range" min="-150" max="150" value="0" /><output id="tempoValue">100%</output><input id="tempo" class="vertical-range" type="range" min="35" max="240" value="100" /><output id="intensityValue">100%</output><input id="intensity" class="vertical-range" type="range" min="20" max="250" value="100" /><output id="transposeValue">0</output><input id="transpose" class="vertical-range" type="range" min="-24" max="24" value="0" /><output id="complexityValue">6</output><input id="complexity" class="vertical-range" type="range" min="1" max="12" value="6" /><output id="traceValue">42%</output><input id="trace" class="vertical-range" type="range" min="0" max="100" value="42" /><output id="glowValue">55%</output><input id="glow" class="vertical-range" type="range" min="0" max="150" value="55" /><output id="distortionValue">30%</output><input id="distortion" class="vertical-range" type="range" min="0" max="150" value="30" /></div>
+<div id="genTools" hidden>
+ <div class="genLine"><button id="switchA">A</button>
+ <label>LINK <select id="linkMode"><option value="free">Libera</option><option value="same">Unisono</option><option value="interval">Intervallo</option><option value="beat">Battimento</option><option value="ratio">Rapporto</option></select></label>
+ <button id="switchB">B</button></div>
+ <div class="genLine"><label id="linkParam" hidden><input id="linkAmount" type="number"><span id="linkUnit"></span></label>
+ <label>Bender <select id="direction"><option value="1">Parallelo</option><option value="-1">Opposto</option></select></label></div>
+ <div id="linkHint"></div>
+</div>
+<div id="mix">
+<div id="audioBank"></div><div id="genA" hidden></div>
+<div class="middle">          <div class="power-buttons" id="powerButtons" role="group" aria-label="Sensibilità controlli">
+            <button id="powerLowBtn" class="power-btn power-low" type="button" data-power="low" aria-pressed="false">Low</button>
+            <button id="powerMediumBtn" class="power-btn power-medium" type="button" data-power="medium" aria-pressed="true">Medium</button>
+            <button id="powerHighBtn" class="power-btn power-high" type="button" data-power="high" aria-pressed="false">High</button>
+          </div>
 
-      <div class="vertical-controls">
-        <div class="vertical-control">
-          <output id="tempoValue">100%</output>
-          <div class="vertical-track"><input id="tempo" class="vertical-range" type="range" min="35" max="240" value="100" /></div>
-          <label for="tempo"><span class="label-long">Tempo</span><span class="label-short">Tmp</span></label>
-        </div>
-        <div class="vertical-control">
-          <output id="intensityValue">100%</output>
-          <div class="vertical-track"><input id="intensity" class="vertical-range" type="range" min="20" max="250" value="100" /></div>
-          <label for="intensity"><span class="label-long">Intensità</span><span class="label-short">Int</span></label>
-        </div>
-        <div class="vertical-control">
-          <output id="transposeValue">0</output>
-          <div class="vertical-track"><input id="transpose" class="vertical-range" type="range" min="-24" max="24" value="0" /></div>
-          <label for="transpose"><span class="label-long">Tonalità</span><span class="label-short">Ton</span></label>
-        </div>
-        <div class="vertical-control">
-          <output id="complexityValue">6</output>
-          <div class="vertical-track"><input id="complexity" class="vertical-range" type="range" min="1" max="12" value="6" /></div>
-          <label for="complexity"><span class="label-long">Complessità</span><span class="label-short">Cmp</span></label>
-        </div>
-        <div class="vertical-control secondary-control">
-          <output id="traceValue">42%</output>
-          <div class="vertical-track"><input id="trace" class="vertical-range" type="range" min="0" max="100" value="42" /></div>
-          <label for="trace"><span class="label-long">Scia</span><span class="label-short">Scia</span></label>
-        </div>
-        <div class="vertical-control secondary-control">
-          <output id="glowValue">55%</output>
-          <div class="vertical-track"><input id="glow" class="vertical-range" type="range" min="0" max="150" value="55" /></div>
-          <label for="glow"><span class="label-long">Glow</span><span class="label-short">Glow</span></label>
-        </div>
-        <div class="vertical-control accent-control">
-          <output id="distortionValue">30%</output>
-          <div class="vertical-track"><input id="distortion" class="vertical-range" type="range" min="0" max="150" value="30" /></div>
-          <label for="distortion"><span class="label-long">Distorsione</span><span class="label-short">Dst</span></label>
-        </div>
-      </div>
+<label>BENDER<input id="bend" type="range" min="-100" max="100" value="0"></label>
+</div><div id="genB" hidden></div><div id="visualBank"></div></div>
     </section>
 
     <section class="status panel compact">
@@ -184,11 +159,13 @@
     </section>
 
     <footer>
-      <p>Wave v1.7.0 · Famiglie → Scene → Controlli → Musica</p>
+      <p>Wave v1.9.1 · Famiglie → Scene → Controlli → Musica</p>
     </footer>
   </main>
 
   <script src="midi/library.js"></script>
+  <script src="fx.js"></script>
+  <script src="generator.js"></script>
   <script src="app.js"></script>
-</body>
+<script src="mixer.js"></script></body>
 </html>

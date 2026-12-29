@@ -1,5 +1,5 @@
-const CACHE = 'wave-v1.7.0';
-const CORE = ['./', './index.html', './styles.css', './app.js', './midi/library.js', './manifest.webmanifest'];
+const CACHE = 'wave-v1.9.1-mixer-spacing';
+const CORE = ['./', './index.html', './styles.css', './fx.js', './generator.js', './app.js', './mixer.js', './midi/library.js', './manifest.webmanifest'];
 
 self.addEventListener('install', event => {
   self.skipWaiting();

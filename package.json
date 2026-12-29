@@ -1,7 +1,7 @@
 {
   "name": "wave-midi-visualizer",
   "private": true,
-  "version": "1.5.2",
+  "version": "1.9.1",
   "scripts": {
     "build": "node scripts/build-midi-list.js"
   }

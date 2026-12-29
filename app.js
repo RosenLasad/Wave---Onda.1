@@ -6,6 +6,12 @@
   const ctx = canvas.getContext('2d');
 
   const ui = {
+    volume: $('volume'), volumeValue: $('volumeValue'),
+    bass: $('bass'), bassValue: $('bassValue'),
+    treble: $('treble'), trebleValue: $('trebleValue'),
+    reverb: $('reverb'), reverbValue: $('reverbValue'),
+    echo: $('echo'), echoValue: $('echoValue'),
+
     play: $('playBtn'), stop: $('stopBtn'), load: $('loadBtn'), library: $('libraryBtn'), input: $('midiInput'), seek: $('seek'),
     tempo: $('tempo'), intensity: $('intensity'), transpose: $('transpose'), complexity: $('complexity'),
     tempoValue: $('tempoValue'), intensityValue: $('intensityValue'), transposeValue: $('transposeValue'), complexityValue: $('complexityValue'),
@@ -21,6 +27,8 @@
   };
 
   let audioCtx = null;
+  let effects, fx;
+  const tails=new Set();
   let masterGain = null;
   let song = makeDemoSong();
   let isPlaying = false;
@@ -81,7 +89,7 @@
     }
   };
 
-  const CONTROL_LIST = ['tempo', 'intensity', 'transpose', 'complexity', 'trace', 'glow', 'distortion', 'movement', 'speed', 'scale', 'rotation'];
+  const CONTROL_LIST = ['volume', 'bass', 'treble', 'reverb', 'echo', 'tempo', 'intensity', 'transpose', 'complexity', 'trace', 'glow', 'distortion', 'movement', 'speed', 'scale', 'rotation'];
   let controlPower = 'medium';
 
   const FAMILIES = {
@@ -196,13 +204,54 @@
     compressor.ratio.value = 5;
     compressor.attack.value = 0.004;
     compressor.release.value = 0.18;
-    masterGain.connect(compressor).connect(audioCtx.destination);
+    const shelf = (type, hz) => {
+      const node = audioCtx.createBiquadFilter();
+      node.type = type;
+      node.frequency.value = hz;
+      return node;
+    };
+    const bass = shelf('lowshelf', 220);
+    const treble = shelf('highshelf', 1800);
+    const volume = audioCtx.createGain();
+    volume.gain.value = 0;
+    fx=waveFX.init(audioCtx,bass);
+    masterGain.connect(fx.input);
+    bass.connect(treble).connect(compressor);
+    compressor.connect(volume).connect(audioCtx.destination);
+
+    // Independent wet returns, both covered by the compressor and volume.
+    const room = audioCtx.createConvolver();
+    const length = Math.floor(audioCtx.sampleRate * 1.8);
+    const impulse = audioCtx.createBuffer(2, length, audioCtx.sampleRate);
+    for (let channel = 0; channel < 2; channel++) {
+      const data = impulse.getChannelData(channel);
+      for (let i = 0; i < length; i++)
+        data[i] = (2 * Math.random() - 1) * (1 - i / length) ** 3;
+    }
+    room.buffer = impulse;
+    const reverb = audioCtx.createGain();
+    const echo = audioCtx.createGain();
+    reverb.gain.value = echo.gain.value = 0;
+    treble.connect(room).connect(reverb).connect(compressor);
+    const delay = audioCtx.createDelay(1);
+    const feedback = audioCtx.createGain();
+    delay.delayTime.value = 0.32;
+    feedback.gain.value = 0.36;
+    treble.connect(delay).connect(feedback).connect(delay);
+    delay.connect(echo).connect(compressor);
+    effects = {volume, bass, treble, reverb, echo};
     updateMasterGain();
   }
 
   function updateMasterGain() {
     if (!masterGain || !audioCtx) return;
     const intensity = Number(ui.intensity.value) / 100;
+    const adjust = (param, value) => param.setTargetAtTime(value, audioCtx.currentTime, 0.015);
+    adjust(effects.volume.gain, ui.volume.value / 80);
+    adjust(effects.bass.gain, ui.bass.value * 0.12);
+    adjust(effects.treble.gain, ui.treble.value * 0.12);
+    adjust(effects.reverb.gain, ui.reverb.value * 0.008);
+    adjust(effects.echo.gain, ui.echo.value * 0.006);
     const safeLevel = 0.16 * Math.sqrt(Math.max(0.2, intensity));
     masterGain.gain.setTargetAtTime(Math.min(0.27, safeLevel), audioCtx.currentTime, 0.03);
   }
@@ -231,7 +280,10 @@
     filter.frequency.value = 900 + v * 2600;
     filter.Q.value = 0.6;
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(0.16 * v, now + 0.012);
+    const attack=waveFX.attack();
+    if(attack) gain.gain.linearRampToValueAtTime(.16*v,now+.012+attack);
+    else gain.gain.exponentialRampToValueAtTime(.16*v,now+.012);
+    fx.tune(osc);
 
     osc.connect(filter).connect(gain).connect(masterGain);
     osc.start(now);
@@ -246,16 +298,21 @@
     if (!list || !list.length || !audioCtx) return;
     const voice = list.shift();
     const now = audioCtx.currentTime;
-    voice.gain.gain.cancelScheduledValues(now);
-    voice.gain.gain.setTargetAtTime(0.0001, now, 0.055);
-    try { voice.osc.stop(now + 0.25); } catch (_) {}
+    const env=voice.gain.gain;
+    if(env.cancelAndHoldAtTime) env.cancelAndHoldAtTime(now);
+    else {const v=env.value;env.cancelScheduledValues(now);env.setValueAtTime(v,now);}
+    const release=waveFX.release();
+    env.setTargetAtTime(0.0001,now,.055+release/6);
+    tails.add(voice);
+    voice.osc.onended=()=>tails.delete(voice);
+    voice.osc.stop(now+.25+release);
     if (!list.length) voices.delete(key);
   }
 
   function silenceAll() {
     if (audioCtx) {
       const now = audioCtx.currentTime;
-      for (const list of voices.values()) {
+      for (const list of [...voices.values(),tails]) {
         for (const voice of list) {
           try {
             voice.gain.gain.cancelScheduledValues(now);
@@ -364,11 +421,14 @@
     if (audioCtx.state === 'suspended') audioCtx.resume();
     if (playhead >= song.duration - 0.01) setPlayhead(0);
     isPlaying = !isPlaying;
+    if (!isPlaying) silenceAll();
+    else if (playhead > 0) setPlayhead(playhead,true);
     ui.play.textContent = isPlaying ? '❚❚' : '▶';
     lastFrame = performance.now();
   }
 
   function stopPlayback() {
+    generator.stop();
     isPlaying = false;
     ui.play.textContent = '▶';
     setPlayhead(0);
@@ -492,6 +552,16 @@
 
   function getMetrics(dt, W, H) {
     const notes = [...activeVisualNotes.values()];
+    const tones = generator.sample();
+    const tone = tones.length ? {
+      velocity:Math.hypot(...tones.map(t=>t.velocity)),
+      noise:tones.some(t=>t.noise),
+      shape:tones.reduce((sum,t)=>sum+t.shape*t.amp,0)/tones.length
+    } : null;
+    if (tone) {
+      notes.unshift(...tones.map(t=>({...t,pitch:t.note,note:t.note-getEffectiveControl('transpose')})));
+      pulse = Math.max(pulse,tone.velocity/155);
+    }
     const count = notes.length;
     const complexity = getEffectiveControl('complexity');
     const intensity = getEffectiveControl('intensity') / 100;
@@ -501,7 +571,7 @@
     smoothSpeedScale = lerp(smoothSpeedScale, targetSpeedScale, speedFollow);
     const speedScale = smoothSpeedScale;
     const transpose = getEffectiveControl('transpose');
-    const distortion = getEffectiveControl('distortion') / 100;
+    const distortion = getEffectiveControl('distortion') / 100 + (tone ? tone.shape*.09 : 0);
     const movement = getEffectiveControl('movement') / 100;
     const scale = getEffectiveControl('scale') / 100;
     const rotation = getEffectiveControl('rotation') / 100;
@@ -523,7 +593,7 @@
     phase += dt * (.12 + Math.max(.08, speedScale) * 1.98);
     pulse *= Math.pow(0.11, dt);
     return {
-      dt, W, H, cx: W / 2, cy: H / 2, notes, count, complexity, intensity, tempoScale, speedScale,
+      tone, dt, W, H, cx: W / 2, cy: H / 2, notes, count, complexity, intensity, tempoScale, speedScale,
       transpose, avgPitch, avgVelocity, pitchNorm, pulse, distortion, movement, scale, rotation, tonalWarp, energy, traceLevel, glowLevel,
       scene: SCENES[currentScene], family: FAMILIES[currentFamily],
       baseRadius: Math.min(W, H) * (.145 + pitchNorm * .105 + clamp(pulse / 2) * .09 * Math.min(2.2, energy))
@@ -1407,7 +1477,7 @@
   }
 
   function updateAutoScene(dt, m) {
-    if (!autoScene || !isPlaying) return;
+    if (!autoScene || (!isPlaying && !m.tone)) return;
     autoSceneTimer += dt * Math.max(.35, m.speedScale);
     const interval = clamp(14 - m.complexity * .55 - m.movement * .8, 5.5, 14);
     if (autoSceneTimer >= interval) {
@@ -1449,6 +1519,17 @@
 
     ctx.save();
     applyGlobalVisualTransform(m);
+    if (m.tone) {
+      const zoom = 1 + .14 * m.tone.velocity/127;
+      ctx.translate(m.cx,m.cy);
+      ctx.scale(zoom,zoom);
+      ctx.translate(-m.cx,-m.cy);
+      if (m.tone.noise) {
+        ctx.fillStyle = colorFor(m,.25,.5);
+        for(let i=0;i<m.tone.velocity*2;i++)
+          ctx.fillRect(Math.random()*m.W,Math.random()*m.H,1.5,1.5);
+      }
+    }
     switch (m.scene.family) {
       case 'ocean': renderOcean(m); break;
       case 'hills': renderHills(m); break;
@@ -1462,7 +1543,7 @@
     ctx.restore();
     ctx.restore();
 
-    const shownNotes = m.notes.slice(0, 5).map(n => noteName(n.note + Number(ui.transpose.value))).join(' · ');
+    const shownNotes = m.notes.slice(0, 5).map(n => n.noise ? 'RUMORE' : noteName(n.shape != null ? n.pitch : n.note + Number(ui.transpose.value))).join(' · ');
     ui.noteHud.textContent = shownNotes ? `NOTE ${shownNotes}${m.notes.length > 5 ? ' …' : ''}` : 'NOTE —';
   }
 
@@ -1492,6 +1573,8 @@
   }
 
   function refreshControls() {
+    for (const key of ['volume','reverb','echo']) ui[key+'Value'].textContent = ui[key].value+'%';
+    for (const key of ['bass','treble']) ui[key+'Value'].textContent = signedPercent(ui[key].value);
     ui.tempoValue.textContent = `${ui.tempo.value}%`;
     ui.intensityValue.textContent = `${ui.intensity.value}%`;
     const tr = Number(ui.transpose.value);
@@ -1910,6 +1993,9 @@
     const dt = Math.min(0.05, Math.max(0, (now - lastFrame) / 1000));
     lastFrame = now;
     updatePlayback(dt);
+    const bpm = song.baseBpm * ui.tempo.value / 100;
+    if (lastBpm !== bpm) { lastBpm=bpm; generator.update(); }
+    if (lastPlaying !== isPlaying) { lastPlaying=isPlaying; generator.showState(); }
     drawVisual(dt);
     refreshTimeUI();
     requestAnimationFrame(frame);
@@ -1917,6 +2003,7 @@
 
   window.addEventListener('resize', resizeCanvas);
   document.addEventListener('visibilitychange', () => {
+    if (document.hidden) generator.stop();
     if (document.hidden && isPlaying) {
       isPlaying = false;
       ui.play.textContent = '▶';
@@ -1928,6 +2015,12 @@
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
 
+  const generator = createGenerator(() => {
+    initAudio();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return [audioCtx, fx.input, fx.tune];
+  }, () => song.baseBpm * ui.tempo.value / 100, () => isPlaying);
+  let lastBpm, lastPlaying;
   installResetButtons();
   ui.eventCount.textContent = String(song.events.length);
   ui.sourceStatus.textContent = 'Demo interna';
