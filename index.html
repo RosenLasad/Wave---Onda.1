@@ -77,19 +77,20 @@
         <button id="autoSceneBtn" class="mini-toggle" type="button" aria-pressed="false">AUTO</button>
       </div>
       <div id="sceneDrawer" class="scene-drawer" aria-hidden="true">
-        <div class="scene-drawer-head">
-          <div>
-            <span id="sceneFamilyLabel" class="scene-family-label">Pulse</span>
-            <strong>Scegli un’animazione</strong>
-          </div>
-          <button id="sceneDrawerClose" class="drawer-close" type="button" aria-label="Chiudi animazioni">×</button>
-        </div>
-        <div id="scenePicker" class="scene-picker" role="list" aria-label="Animazioni della categoria selezionata"></div>
+        <span id="sceneFamilyLabel" class="scene-family-label">Pulse</span>
+        <div id="scenePicker" class="scene-picker" role="group" aria-labelledby="sceneFamilyLabel"></div>
+        <button id="sceneDrawerClose" class="drawer-close" type="button" aria-label="Chiudi animazioni">×</button>
       </div>
     </section>
 
       <section class="visual-stage" aria-label="Visualizzatore musicale">
         <canvas id="waveCanvas"></canvas>
+        <button id="fullStage" type="button" aria-label="Schermo intero" title="Schermo intero">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 9V3H9 M15 3H21V9 M21 15V21H15 M9 21H3V15"/>
+            <path d="M9 3V9H3 M21 9H15V3 M15 21V15H21 M3 15H9V21"/>
+          </svg>
+        </button>
         <div class="hud hud-top">
           <span id="noteHud">NOTE —</span>
           <span id="bpmHud">100 BPM</span>
@@ -155,7 +156,7 @@
     </section>
 
     <footer>
-      <p>Wave v2.1.2 · Categorie → Animazioni → Controlli → Musica</p>
+      <p>Wave v2.1.5 · Categorie → Animazioni → Controlli → Musica</p>
     </footer>
   </main>
 

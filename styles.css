@@ -1063,3 +1063,31 @@ footer { padding: 9px 0 2px; font-size: 9px; }
 }
 .scene-drawer .scene-chip{display:flex;align-items:center;justify-content:center;min-height:34px;padding:5px 9px;border-radius:10px}
 @media(pointer:coarse){.scene-drawer .scene-chip{min-height:38px}}
+
+/* Il titolo partecipa alla prima riga, la chiusura resta in alto a destra. */
+.scene-drawer{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 46px 8px 10px}
+.scene-drawer .scene-picker{display:contents}
+.scene-family-label{margin-right:4px}
+.scene-drawer .drawer-close{position:absolute;right:8px;top:11px}
+.scene-drawer .scene-chip{padding-inline:7px}
+@media(pointer:coarse){.scene-drawer .drawer-close{top:13px}}
+@media(max-width:540px){
+ .scene-drawer{gap:4px;padding-left:6px;padding-right:39px}
+ .scene-drawer .drawer-close{right:5px}
+ .scene-family-label{font-size:10px;margin-right:1px}
+ .scene-drawer .scene-chip{padding-inline:5px}
+}
+@media(max-width:350px){
+ .scene-drawer:has([data-scene="ocean-abyss"]){gap:3px}
+ .scene-drawer:has([data-scene="ocean-abyss"]) .scene-chip{padding-inline:3px}
+}
+
+#fullStage{position:absolute;right:9px;bottom:7px;display:grid;place-items:center;width:40px;height:40px;background:#0a101ab5;color:white;border:1px solid #ffffff38;border-radius:12px;cursor:pointer;transition:opacity .2s}
+#fullStage:hover,#fullStage:focus-visible{background:#263449}
+.scene-hud{right:54px;flex-wrap:wrap;row-gap:2px}
+.visual-stage:not(.expanded) #fullStage path:last-child,.expanded #fullStage path:first-child,.expanded .hud,.expanded .scene-hud{display:none}
+.visual-stage.expanded{position:fixed;inset:0;z-index:9999;width:100%;height:100%;height:100dvh;max-height:none;max-width:none;aspect-ratio:auto;margin:0;border:0;border-radius:0;background:#000}
+.expanded #fullStage{right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom))}
+.expanded.quiet{cursor:none}
+.expanded.quiet #fullStage:not(:focus-visible){opacity:0;pointer-events:none}
+html.waveOverlay{overflow:hidden}

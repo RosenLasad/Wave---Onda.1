@@ -1,4 +1,4 @@
-const CACHE = 'wave-v2.1.2-mixer-spacing';
+const CACHE = 'wave-v2.1.5-mixer-spacing';
 const CORE = ['./', './index.html', './styles.css', './fx.js', './generator.js', './interference.js', './app.js', './mixer.js', './midi/library.js', './manifest.webmanifest'];
 
 self.addEventListener('install', event => {

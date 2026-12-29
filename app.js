@@ -1642,7 +1642,7 @@
     if (!scene) return;
     currentScene = name;
     currentFamily = scene.family;
-    menuFamily = scene.family;
+    if (!fromAuto || !sceneDrawerOpen) menuFamily = scene.family;
     if (!fromAuto) autoSceneTimer = 0;
     visualObjects = [];
     pulse = Math.max(pulse, .34);
@@ -1975,8 +1975,13 @@
     const button = event.target.closest('[data-scene]');
     if (!button) return;
     setScene(button.dataset.scene, false);
-    closeSceneDrawer();
   });
+  // Check before the picker rebuilds its buttons on selection.
+  document.addEventListener('click', event => {
+    if (!sceneDrawerOpen || ui.sceneDrawer.contains(event.target) ||
+        ui.familyPicker.contains(event.target)) return;
+    closeSceneDrawer();
+  }, true);
   ui.sceneDrawerClose.addEventListener('click', closeSceneDrawer);
 
   ui.autoScene.addEventListener('click', () => {
@@ -1999,6 +2004,53 @@
   }
 
   window.addEventListener('resize', resizeCanvas);
+  // Keep the existing canvas and audio graph alive across screen changes.
+  const stage=canvas.parentElement, fullButton=$('fullStage');
+  let hideTimer;
+  function revealStageButton(){
+    clearTimeout(hideTimer);
+    stage.classList.remove('quiet');
+    if(stage.classList.contains('expanded')){
+      hideTimer=setTimeout(()=>stage.classList.add('quiet'),2500);
+    }
+  }
+  function stageMode(active,overlay=false){
+    stage.classList.toggle('expanded',active);
+    document.documentElement.classList.toggle('waveOverlay',overlay);
+    for(const el of stage.parentElement.children){
+      if(el!==stage)el.inert=overlay;
+    }
+    fullButton.title=active?'Esci da schermo intero':'Schermo intero';
+    fullButton.setAttribute('aria-label',fullButton.title);
+    revealStageButton();
+    requestAnimationFrame(resizeCanvas);
+  }
+  function nativeStage(){
+    return (document.fullscreenElement||document.webkitFullscreenElement)===stage;
+  }
+  for(const name of ['fullscreenchange','webkitfullscreenchange']){
+    document.addEventListener(name,()=>stageMode(nativeStage()));
+  }
+  fullButton.addEventListener('click',async()=>{
+    if(nativeStage()){
+      await (document.exitFullscreen||document.webkitExitFullscreen).call(document);
+    }else if(stage.classList.contains('expanded')){
+      stageMode(false);
+    }else{
+      const enter=stage.requestFullscreen||stage.webkitRequestFullscreen;
+      try{
+        if(!enter) return stageMode(true,true);
+        await enter.call(stage);
+      }catch{stageMode(true,true)}
+    }
+  });
+  for(const name of ['pointermove','pointerdown','click','focusin']){
+    stage.addEventListener(name,revealStageButton);
+  }
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape' && document.documentElement.classList.contains('waveOverlay'))stageMode(false);
+  });
+
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) generator.stop();
     if (document.hidden && isPlaying) {
